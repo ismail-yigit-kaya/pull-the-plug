@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pull the Plug: crash a real database in your browser</title>
+<meta name="description" content="Run SQL on a real database engine, watch its B+ tree and write-ahead log, then cut the power at any disk operation and see it recover.">
+<meta property="og:title" content="Pull the Plug: crash a real database in your browser">
+<meta property="og:description" content="Watch a B+ tree split, a write-ahead log fill up, and a database recover from a power cut.">
+<meta property="og:image" content="https://ismail-yigit-kaya.github.io/pull-the-plug/screenshot.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M11 3v8M21 3v8M7 11h18v5a9 9 0 0 1-18 0zM16 25v5' fill='none' stroke='%23d6452b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Pull the Plug</h1>
+    <p>A real SQL database, running in this tab. Watch how it stores your data, then try to destroy it.</p>
+  </div>
+  <a href="https://github.com/ismail-yigit-kaya/pull-the-plug">Source on GitHub</a>
+</header>
+
+<nav aria-label="Experiments" id="lessons"></nav>
+<p id="lesson-text" role="status"></p>
+
+<main>
+  <section class="console" aria-labelledby="sql-title">
+    <h2 id="sql-title">SQL</h2>
+    <textarea id="sql" spellcheck="false" aria-labelledby="sql-title"></textarea>
+    <div class="row">
+      <button id="run" class="primary">Run</button>
+      <span class="hint">Ctrl+Enter</span>
+      <span class="space"></span>
+      <button id="share">Copy link</button>
+      <button id="reset">Start over</button>
+    </div>
+    <div id="output" aria-live="polite"></div>
+  </section>
+
+  <section class="tree" aria-labelledby="tree-title">
+    <div class="row">
+      <h2 id="tree-title">B+ tree</h2>
+      <div id="tabs" role="group" aria-label="Choose a tree"></div>
+      <span class="space"></span>
+      <span id="reads"></span>
+    </div>
+    <div id="tree" tabindex="0" aria-label="Pages of the selected tree"></div>
+    <ul class="legend">
+      <li><i class="s1"></i>in the data file</li>
+      <li><i class="s2"></i>uncommitted, memory only</li>
+      <li><i class="s3"></i>committed, only in the log</li>
+      <li><i class="read"></i>read by the last query</li>
+    </ul>
+    <div id="inspector"></div>
+  </section>
+
+  <section class="disk" aria-labelledby="disk-title">
+    <div class="row">
+      <h2 id="disk-title">Disk operations</h2>
+      <span class="space"></span>
+      <button id="checkpoint">Run checkpoint</button>
+    </div>
+    <p class="hint" id="disk-help">Every write the engine sent to the disk, oldest first. Move the plug to choose when the power fails.</p>
+    <div id="timeline-scroll">
+      <div id="timeline"></div>
+      <input id="cut" type="range" min="0" max="0" value="0" aria-label="Moment of the power cut">
+    </div>
+    <p id="moment" aria-live="polite"></p>
+    <div class="row">
+      <label>Writes that were never synced
+        <select id="mode">
+          <option value="0">are all lost</option>
+          <option value="2">arrive partly, in random sectors</option>
+          <option value="1">all happen to arrive</option>
+        </select>
+      </label>
+      <button id="plug" class="danger">Pull the plug</button>
+    </div>
+  </section>
+  <section id="recovery" class="recovery" aria-labelledby="recovery-title" tabindex="-1" hidden></section>
+</main>
+
+<footer>
+  <p>The engine is <a href="https://github.com/ismail-yigit-kaya/minidb">MiniDB</a>, written from scratch in C++ and compiled to WebAssembly. Pages are 512 bytes here instead of 4096, so trees grow quickly. Everything stays in your browser.</p>
+</footer>
+<noscript>This page needs JavaScript and WebAssembly.</noscript>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
