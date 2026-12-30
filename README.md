@@ -13,6 +13,19 @@ Type SQL and see what the database does with it. Nothing to install, and nothing
 - **Follow a transaction.** Colors show which pages are only in memory, only in the log, or safely in the data file.
 - **Cut the power at any moment.** Every disk operation is on a timeline. Pick one, pull the plug, and see which log records recovery applies and which it throws away.
 
+## Who is this for?
+
+Anyone learning how databases work, and anyone teaching it. The page opens with four short experiments you can run in class or on your own:
+
+| Experiment | What it shows |
+|---|---|
+| Split a page | How a B+ tree grows when a page is full |
+| Index or full scan | Why an index lets a query read fewer pages |
+| Change your mind | What a transaction changes before `COMMIT` or `ROLLBACK` |
+| Cut the power | How a write-ahead log protects committed data |
+
+Teaching or studying databases and missing something? [Open an issue](https://github.com/ismail-yigit-kaya/pull-the-plug/issues) and tell me what to add.
+
 ## Is it a real database?
 
 Yes, a small one. The engine is [MiniDB](https://github.com/ismail-yigit-kaya/minidb), a SQL database written from scratch in C++20 and compiled to WebAssembly. It has a SQL parser, a planner, B+ tree tables and indexes, transactions and a write-ahead log.
